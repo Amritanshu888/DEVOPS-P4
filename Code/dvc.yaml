@@ -1,0 +1,27 @@
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+      - src/data_ingestion.py
+    outs:
+      - artifacts/raw/
+
+  model_training:
+    cmd: python src/model_training.py
+    deps:
+      - src/model_training.py
+      - artifacts/raw/
+    outs:
+      - artifacts/models/fasterrcnn.pth
+
+## Install ur dvc and then initialize it using: dvc init ----> In the terminal ----> It will throw error(No SCM error) as we first need our code to be tracked by github
+## But we can also use dvc without using any SCM before write the command in terminal: dvc init --no-scm ---> This will basically give us the permission that we are not initializing any SCM but we still want to use dvc.
+## Now our DVC will be initialized, .dvc folder will be created in the root directory
+## In the root directory we will create one file this is our dvc.yaml file, here u will write the code for ur custom training pipeline.
+## How u will run dvc.yaml ---> Open ur terminal and make ensure that this dvc.yaml is inside ur root directory
+## Open the terminal and write: dvc repro  ----> So it will basically fetch ur dvc.yaml from root directory, press enter to run the entire pipeline
+## dvc uses a hash system
+## After it successfully runs all the stages run the command again: dvc repro ---> It will now skip the data ingestion bcoz our data ingestion output is still there so there is no change. Also it will skip the model training step as the output for it is also there.
+## If u make the same pipeline using ur python code and try to execute it two times it will execute again ---> It won't skip anything it will execute the whole process again
+## But in dvc it has already detected that there was no change in the steps we are getting the similiar inputs and similiar output is there already, there was no change in the code or anything. So why to run the same step again when there was no change.
+## Now suppose u make some changes in the code and then u run the dvc repro again in the terminal ----> since it has detected a change so now it will be running the full file again(the file where it detected the change)----> Basically run that step/stage again ----> It might still skip data ingestion bcoz data ingestion outputs are alreay there we already have our raw directory and all  
